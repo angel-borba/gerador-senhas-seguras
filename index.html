@@ -1,0 +1,502 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Validador de Senhas & Gerador Seguro | Angel Borba</title>
+  <style>
+    :root {
+      --bg-main: #0b1120;
+      --bg-card: #111827;
+      --bg-input: #0f172a;
+      --bg-box: #1e293b;
+      --border-color: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-blue-hover: #0ea5e9;
+      --color-weak: #ef4444;
+      --color-medium: #f59e0b;
+      --color-strong: #10b981;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    }
+
+    body {
+      background-color: var(--bg-main);
+      color: var(--text-primary);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 24px 16px;
+      min-height: 100vh;
+    }
+
+    .container {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 16px;
+      width: 100%;
+      max-width: 540px;
+      padding: 32px;
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.5);
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 24px;
+    }
+
+    header h1 {
+      color: var(--accent-blue);
+      font-size: 1.65rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    header p {
+      color: var(--text-secondary);
+      font-size: 0.9rem;
+    }
+
+    .input-group {
+      position: relative;
+      display: flex;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .input-group input {
+      width: 100%;
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      color: var(--text-primary);
+      padding: 14px 90px 14px 16px;
+      border-radius: 10px;
+      font-size: 1.05rem;
+      font-family: 'Consolas', 'Courier New', monospace;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .input-group input:focus {
+      border-color: var(--accent-blue);
+      box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.15);
+    }
+
+    .input-actions {
+      position: absolute;
+      right: 10px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .icon-btn {
+      background-color: var(--bg-box);
+      border: 1px solid var(--border-color);
+      color: var(--text-secondary);
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .icon-btn:hover {
+      color: var(--text-primary);
+      border-color: var(--accent-blue);
+    }
+
+    .strength-box {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 14px 16px;
+      margin-bottom: 20px;
+    }
+
+    .strength-header {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .strength-track {
+      background-color: var(--bg-box);
+      height: 8px;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+
+    .strength-fill {
+      height: 100%;
+      width: 0%;
+      border-radius: 999px;
+      transition: width 0.3s ease, background-color 0.3s ease;
+    }
+
+    .crack-time {
+      font-size: 0.8rem;
+      color: var(--text-secondary);
+    }
+
+    .criteria-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 24px;
+    }
+
+    .criteria-item {
+      font-size: 0.85rem;
+      color: var(--text-secondary);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: color 0.2s;
+    }
+
+    .criteria-item.valid {
+      color: var(--color-strong);
+    }
+
+    .divider {
+      border-top: 1px solid var(--border-color);
+      margin: 24px 0;
+      position: relative;
+      text-align: center;
+    }
+
+    .divider span {
+      background-color: var(--bg-card);
+      padding: 0 12px;
+      color: var(--text-secondary);
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      position: relative;
+      top: -10px;
+    }
+
+    .generator-controls {
+      background-color: var(--bg-input);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .slider-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+    }
+
+    .slider-row input[type="range"] {
+      width: 60%;
+      accent-color: var(--accent-blue);
+      cursor: pointer;
+    }
+
+    .checkbox-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .checkbox-label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 0.85rem;
+      color: var(--text-primary);
+      cursor: pointer;
+    }
+
+    .checkbox-label input {
+      accent-color: var(--accent-blue);
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .btn-generate {
+      width: 100%;
+      background-color: var(--accent-blue);
+      color: #0f172a;
+      border: none;
+      padding: 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background-color 0.2s, transform 0.1s;
+    }
+
+    .btn-generate:hover {
+      background-color: var(--accent-blue-hover);
+    }
+
+    .btn-generate:active {
+      transform: scale(0.99);
+    }
+
+    .toast {
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--color-strong);
+      height: 20px;
+      margin-top: 10px;
+      opacity: 0;
+      transition: opacity 0.2s;
+    }
+
+    .toast.show {
+      opacity: 1;
+    }
+
+    @media (max-width: 480px) {
+      .criteria-list, .checkbox-grid {
+        grid-template-columns: 1fr;
+      }
+      .container {
+        padding: 22px;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="container">
+    <header>
+      <h1>Analisador & Gerador de Senhas</h1>
+      <p>Auditoria de Segurança Cibernética & Criptografia Nativa</p>
+    </header>
+
+    <div class="input-group">
+      <input type="text" id="password-input" placeholder="Digite ou gere uma senha..." autocomplete="off">
+      <div class="input-actions">
+        <button type="button" class="icon-btn" id="btn-toggle" title="Ocultar/Mostrar">👁️</button>
+        <button type="button" class="icon-btn" id="btn-copy" title="Copiar senha">Copiar</button>
+      </div>
+    </div>
+
+    <div class="strength-box">
+      <div class="strength-header">
+        <span>Nível de Segurança:</span>
+        <span id="strength-label">Aguardando entrada...</span>
+      </div>
+      <div class="strength-track">
+        <div class="strength-fill" id="strength-fill"></div>
+      </div>
+      <div class="crack-time" id="crack-time">Tempo estimado para quebra (força bruta): --</div>
+    </div>
+
+    <ul class="criteria-list">
+      <li class="criteria-item" id="crit-length"><span>○</span> Mínimo de 12 caracteres</li>
+      <li class="criteria-item" id="crit-upper"><span>○</span> Letras maiúsculas (A-Z)</li>
+      <li class="criteria-item" id="crit-lower"><span>○</span> Letras minúsculas (a-z)</li>
+      <li class="criteria-item" id="crit-number"><span>○</span> Números (0-9)</li>
+      <li class="criteria-item" id="crit-symbol"><span>○</span> Símbolos especiais (!@#$)</li>
+    </ul>
+
+    <div class="divider"><span>Gerador Criptográfico</span></div>
+
+    <div class="generator-controls">
+      <div class="slider-row">
+        <label for="length-slider">Tamanho: <strong id="length-val">16</strong> caracteres</label>
+        <input type="range" id="length-slider" min="8" max="32" value="16">
+      </div>
+      <div class="checkbox-grid">
+        <label class="checkbox-label"><input type="checkbox" id="opt-upper" checked> Maiúsculas (A-Z)</label>
+        <label class="checkbox-label"><input type="checkbox" id="opt-lower" checked> Minúsculas (a-z)</label>
+        <label class="checkbox-label"><input type="checkbox" id="opt-number" checked> Números (0-9)</label>
+        <label class="checkbox-label"><input type="checkbox" id="opt-symbol" checked> Símbolos (!@#$)</label>
+      </div>
+    </div>
+
+    <button type="button" class="btn-generate" id="btn-generate">Gerar Senha Segura</button>
+    <div class="toast" id="toast">Senha copiada para a área de transferência!</div>
+  </div>
+
+  <script>
+    const passInput = document.getElementById('password-input');
+    const strengthLabel = document.getElementById('strength-label');
+    const strengthFill = document.getElementById('strength-fill');
+    const crackTimeEl = document.getElementById('crack-time');
+    const lengthSlider = document.getElementById('length-slider');
+    const lengthVal = document.getElementById('length-val');
+    const toastEl = document.getElementById('toast');
+
+    let isHidden = false;
+
+    const criteria = {
+      length: { el: document.getElementById('crit-length'), regex: /.{12,}/ },
+      upper:  { el: document.getElementById('crit-upper'),  regex: /[A-Z]/ },
+      lower:  { el: document.getElementById('crit-lower'),  regex: /[a-z]/ },
+      number: { el: document.getElementById('crit-number'), regex: /[0-9]/ },
+      symbol: { el: document.getElementById('crit-symbol'), regex: /[^A-Za-z0-9]/ }
+    };
+
+    function evaluatePassword(pwd) {
+      let score = 0;
+      let poolSize = 0;
+
+      if (/[a-z]/.test(pwd)) poolSize += 26;
+      if (/[A-Z]/.test(pwd)) poolSize += 26;
+      if (/[0-9]/.test(pwd)) poolSize += 10;
+      if (/[^A-Za-z0-9]/.test(pwd)) poolSize += 32;
+
+      for (const key in criteria) {
+        const passed = criteria[key].regex.test(pwd);
+        const item = criteria[key].el;
+        const icon = item.querySelector('span');
+
+        if (passed) {
+          score++;
+          item.classList.add('valid');
+          icon.textContent = '●';
+        } else {
+          item.classList.remove('valid');
+          icon.textContent = '○';
+        }
+      }
+
+      if (!pwd) {
+        strengthLabel.textContent = 'Aguardando entrada...';
+        strengthLabel.style.color = 'var(--text-secondary)';
+        strengthFill.style.width = '0%';
+        crackTimeEl.textContent = 'Tempo estimado para quebra (força bruta): --';
+        return;
+      }
+
+      // Cálculo de entropia aproximada
+      const entropy = pwd.length * Math.log2(poolSize || 1);
+      const combinations = Math.pow(poolSize || 1, pwd.length);
+      const guessesPerSec = 1e10; // 10 bilhões de tentativas/seg (hardware moderno)
+      const seconds = combinations / guessesPerSec;
+
+      crackTimeEl.textContent = 'Tempo estimado para quebra: ' + formatTime(seconds);
+
+      if (entropy < 45 || score <= 2) {
+        strengthLabel.textContent = 'Fraca (Vulnerável)';
+        strengthLabel.style.color = 'var(--color-weak)';
+        strengthFill.style.width = '30%';
+        strengthFill.style.backgroundColor = 'var(--color-weak)';
+      } else if (entropy < 70 || score <= 4) {
+        strengthLabel.textContent = 'Moderada';
+        strengthLabel.style.color = 'var(--color-medium)';
+        strengthFill.style.width = '65%';
+        strengthFill.style.backgroundColor = 'var(--color-medium)';
+      } else {
+        strengthLabel.textContent = 'Forte (Segura)';
+        strengthLabel.style.color = 'var(--color-strong)';
+        strengthFill.style.width = '100%';
+        strengthFill.style.backgroundColor = 'var(--color-strong)';
+      }
+    }
+
+    function formatTime(sec) {
+      if (sec < 1) return 'Instantâneo (menos de 1 segundo)';
+      if (sec < 60) return Math.round(sec) + ' segundos';
+      const min = sec / 60;
+      if (min < 60) return Math.round(min) + ' minutos';
+      const hrs = min / 60;
+      if (hrs < 24) return Math.round(hrs) + ' horas';
+      const days = hrs / 24;
+      if (days < 365) return Math.round(days) + ' dias';
+      const years = days / 365;
+      if (years < 1000) return Math.round(years) + ' anos';
+      if (years < 1e6) return Math.round(years / 1000) + ' mil anos';
+      if (years < 1e9) return Math.round(years / 1e6) + ' milhões de anos';
+      return 'Mais de 1 bilhão de anos';
+    }
+
+    function generateSecurePassword() {
+      const length = parseInt(lengthSlider.value, 10);
+      const sets = {
+        upper:  { active: document.getElementById('opt-upper').checked,  chars: 'ABCDEFGHIJKLMNOPQRSTUVWXYZ' },
+        lower:  { active: document.getElementById('opt-lower').checked,  chars: 'abcdefghijklmnopqrstuvwxyz' },
+        number: { active: document.getElementById('opt-number').checked, chars: '0123456789' },
+        symbol: { active: document.getElementById('opt-symbol').checked, chars: '!@#$%^&*()-_=+[]{}|;:,.<>?' }
+      };
+
+      let availableChars = '';
+      const guaranteedChars = [];
+
+      for (const key in sets) {
+        if (sets[key].active) {
+          availableChars += sets[key].chars;
+          guaranteedChars.push(getRandomChar(sets[key].chars));
+        }
+      }
+
+      if (!availableChars) {
+        alert('Selecione pelo menos um tipo de caractere para gerar a senha.');
+        return;
+      }
+
+      const passwordArray = [...guaranteedChars];
+      while (passwordArray.length < length) {
+        passwordArray.push(getRandomChar(availableChars));
+      }
+
+      // Embaralhamento Fisher-Yates usando crypto.getRandomValues
+      for (let i = passwordArray.length - 1; i > 0; i--) {
+        const j = getSecureRandomInt(i + 1);
+        [passwordArray[i], passwordArray[j]] = [passwordArray[j], passwordArray[i]];
+      }
+
+      const finalPassword = passwordArray.join('');
+      passInput.value = finalPassword;
+      evaluatePassword(finalPassword);
+    }
+
+    function getSecureRandomInt(max) {
+      const array = new Uint32Array(1);
+      window.crypto.getRandomValues(array);
+      return array[0] % max;
+    }
+
+    function getRandomChar(str) {
+      return str[getSecureRandomInt(str.length)];
+    }
+
+    passInput.addEventListener('input', (e) => evaluatePassword(e.target.value));
+
+    lengthSlider.addEventListener('input', (e) => {
+      lengthVal.textContent = e.target.value;
+    });
+
+    document.getElementById('btn-generate').addEventListener('click', generateSecurePassword);
+
+    document.getElementById('btn-toggle').addEventListener('click', () => {
+      isHidden = !isHidden;
+      passInput.type = isHidden ? 'password' : 'text';
+    });
+
+    document.getElementById('btn-copy').addEventListener('click', () => {
+      if (!passInput.value) return;
+      navigator.clipboard.writeText(passInput.value).then(() => {
+        toastEl.classList.add('show');
+        setTimeout(() => toastEl.classList.remove('show'), 2500);
+      });
+    });
+
+    // Gera uma senha inicial ao carregar
+    generateSecurePassword();
+  </script>
+</body>
+</html>
