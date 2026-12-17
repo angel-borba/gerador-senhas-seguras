@@ -14,6 +14,8 @@ Ferramenta de segurança cibernética desenvolvida em JavaScript puro, utilizand
 - **Cópia Rápida:** Botão dedicado para copiar a senha gerada diretamente para a área de transferência.
 
 ---
+## 📸 Demonstração
+<img width="449" height="563" alt="image" src="https://github.com/user-attachments/assets/5b5a2f75-268a-469c-919f-55759a9effcf" />
 
 ## 🛠️ Tecnologias Utilizadas
 
